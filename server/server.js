@@ -7,6 +7,10 @@ require("dotenv").config();
 // Create app
 const app = express();
 
+const authRoutes = require("./routes/authRoutes");
+
+app.use("/api/auth", authRoutes);
+
 // Middleware
 app.use(cors());
 app.use(express.json());
