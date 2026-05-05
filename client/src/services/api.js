@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:5001/api"
+  baseURL: "https://blogging-platform-ai02.onrender.com/api"
 });
 
 // ✅ Attach token to every request
