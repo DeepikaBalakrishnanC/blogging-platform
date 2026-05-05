@@ -13,6 +13,11 @@ const auth = require("../middleware/authMiddleware");
 
 // Public
 router.get("/", getPosts);
+router.get("/create", (req, res) => {
+  res.status(405).json({
+    message: "Use POST /api/posts with a Bearer token plus title and content in the request body."
+  });
+});
 router.get("/:id", getPostById);
 
 // Protected

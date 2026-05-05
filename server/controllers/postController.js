@@ -3,13 +3,21 @@ const Post = require("../models/Post");
 // CREATE POST
 exports.createPost = async (req, res) => {
   try {
+    const { title, content } = req.body || {};
+
+    if (!title || !content) {
+      return res.status(400).json("Title and content are required");
+    }
+
     const post = await Post.create({
-      title: req.body.title,
-      content: req.body.content,
+      title,
+      content,
       author: req.user.id
     });
 
-    res.json(post);
+    const createdPost = await post.populate("author", "username");
+
+    res.status(201).json(createdPost);
   } catch (err) {
     res.status(500).json(err.message);
   }

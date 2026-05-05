@@ -2,17 +2,16 @@ const jwt = require("jsonwebtoken");
 
 module.exports = (req, res, next) => {
   try {
-    // Get token from header
-    const token = req.headers.authorization;
+    const authHeader = req.headers.authorization;
 
-    if (!token) {
-      return res.status(401).json("No token, access denied");
+    if (!authHeader) {
+      return res.status(401).json("No token");
     }
 
-    // Verify token
+    const token = authHeader.split(" ")[1]; // 🔥 FIX
+
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // Attach user info to request
     req.user = decoded;
 
     next();

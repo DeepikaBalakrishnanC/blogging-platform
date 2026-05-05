@@ -7,29 +7,48 @@ function CreatePost() {
     title: "",
     content: ""
   });
+  const [error, setError] = useState("");
 
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    await API.post("/posts", form);
+    setError("");
 
-    alert("Post created 🚀");
-    navigate("/");
+    if (!localStorage.getItem("token")) {
+      setError("Please log in before creating a post.");
+      navigate("/login");
+      return;
+    }
+
+    try {
+      await API.post("/posts", form);
+
+      alert("Post created");
+      navigate("/");
+    } catch (err) {
+      setError(err.response?.data || "Could not create post");
+    }
   };
 
   return (
     <form onSubmit={handleSubmit}>
       <input
         placeholder="Title"
+        value={form.title}
+        required
         onChange={e => setForm({...form, title: e.target.value})}
       />
 
       <textarea
         placeholder="Content"
+        value={form.content}
+        required
         onChange={e => setForm({...form, content: e.target.value})}
       />
+
+      {error && <p>{error}</p>}
 
       <button>Create Post</button>
     </form>
