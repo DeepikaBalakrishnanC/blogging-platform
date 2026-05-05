@@ -5,7 +5,11 @@ const jwt = require("jsonwebtoken");
 // REGISTER
 exports.register = async (req, res) => {
   try {
-    const { username, email, password } = req.body;
+    const { username, email, password } = req.body || {};
+
+    if (!username || !email || !password) {
+      return res.status(400).json("Username, email, and password are required");
+    }
 
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -16,7 +20,9 @@ exports.register = async (req, res) => {
       password: hashedPassword
     });
 
-    res.json(user);
+    const { password: _password, ...safeUser } = user.toObject();
+
+    res.status(201).json(safeUser);
   } catch (err) {
     res.status(500).json(err.message);
   }
@@ -25,7 +31,11 @@ exports.register = async (req, res) => {
 // LOGIN
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
+
+    if (!email || !password) {
+      return res.status(400).json("Email and password are required");
+    }
 
     const user = await User.findOne({ email });
 
