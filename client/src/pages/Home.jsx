@@ -7,23 +7,25 @@ function Home() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
-  // 🔥 Fetch posts (with search + pagination)
+  // 🔥 Fetch posts (search + pagination)
   useEffect(() => {
     API.get(`/posts?page=${page}&search=${search}`)
       .then(res => setPosts(res.data))
       .catch(err => console.log(err));
   }, [page, search]);
 
-  // 🔥 Delete post
+  // 🗑️ Delete post
   const deletePost = async (id) => {
     try {
       await API.delete(`/posts/${id}`);
       alert("Deleted");
 
-      // Update UI without reload
+      // Remove from UI without reload
       setPosts(posts.filter(post => post._id !== id));
+
     } catch (err) {
       console.log(err);
+      alert("Delete failed (check auth)");
     }
   };
 
@@ -31,25 +33,27 @@ function Home() {
     <div>
       <h2>All Posts</h2>
 
-      {/* 🔍 Search */}
-      <input
-        placeholder="Search posts..."
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
-      <br /><br />
-
-      {/* ➕ Create */}
+      {/* 🔗 Create Post */}
       <Link to="/create">
         <button>Create Post</button>
       </Link>
 
-      <hr />
+      {/* 🔍 Search */}
+      <input
+        placeholder="Search posts..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
 
-      {/* 📄 Posts List */}
+      {/* 📄 Posts */}
       {posts.map(post => (
-        <div key={post._id} style={{ marginBottom: "20px" }}>
-          <h3>{post.title}</h3>
+        <div key={post._id} style={{ border: "1px solid gray", margin: "10px", padding: "10px" }}>
+          
+          {/* 🔗 CLICKABLE TITLE */}
+          <Link to={`/post/${post._id}`}>
+            <h3>{post.title}</h3>
+          </Link>
+
           <p>{post.content}</p>
           <small>By {post.author?.username}</small>
 
@@ -65,18 +69,26 @@ function Home() {
             Delete
           </button>
 
-          <hr />
         </div>
       ))}
 
       {/* 📄 Pagination */}
-      <button disabled={page === 1} onClick={() => setPage(page - 1)}>
-        Prev
-      </button>
+      <div style={{ marginTop: "20px" }}>
+        <button 
+          disabled={page === 1} 
+          onClick={() => setPage(page - 1)}
+        >
+          Prev
+        </button>
 
-      <button onClick={() => setPage(page + 1)}>
-        Next
-      </button>
+        <span style={{ margin: "0 10px" }}>
+          Page {page}
+        </span>
+
+        <button onClick={() => setPage(page + 1)}>
+          Next
+        </button>
+      </div>
     </div>
   );
 }
